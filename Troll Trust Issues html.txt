@@ -1,0 +1,223 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Devil's Troll Level</title>
+    <style>
+        body {
+            margin: 0;
+            background: #111;
+            color: white;
+            font-family: sans-serif;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            height: 100vh;
+            overflow: hidden;
+        }
+        canvas {
+            border: 4px solid #fff;
+            background: #222;
+        }
+        #ui {
+            margin-bottom: 10px;
+            font-size: 20px;
+        }
+    </style>
+</head>
+<body>
+
+    <div id="ui">Deaths: <span id="deathCount">0</span> | <span id="msg">Reach the Green Flag!</span></div>
+    <canvas id="gameCanvas" width="800" height="400"></canvas>
+
+<script>
+const canvas = document.getElementById("gameCanvas");
+const ctx = canvas.getContext("2d");
+const deathCountEl = document.getElementById("deathCount");
+const msgEl = document.getElementById("msg");
+
+let deaths = 0;
+
+// Game State
+let player = { x: 50, y: 300, w: 30, h: 30, vx: 0, vy: 0, grounded: false };
+const gravity = 0.6;
+const speed = 4;
+const jumpForce = -12;
+
+// Controls
+let keys = {};
+window.addEventListener("keydown", e => keys[e.code] = true);
+window.addEventListener("keyup", e => keys[e.code] = false);
+
+// Level Objects
+let platforms = [];
+let traps = [];
+let goal = { x: 730, y: 280, w: 20, h: 50, color: "lime", triggered: false };
+
+function initLevel() {
+    player.x = 50;
+    player.y = 300;
+    player.vx = 0;
+    player.vy = 0;
+    
+    // Standard safe platforms
+    platforms = [
+        { x: 0, y: 350, w: 200, h: 50, type: "normal" },
+        { x: 300, y: 300, w: 150, h: 20, type: "fake_fall", broken: false }, // TRAP 1: Falls when stepped on
+        { x: 550, y: 250, w: 100, h: 20, type: "normal" },
+        { x: 700, y: 350, w: 100, h: 50, type: "normal" }
+    ];
+
+    traps = [
+        { x: 120, y: 300, w: 30, h: 30, color: "gold", type: "bait_coin", triggered: false }, // TRAP 2: Deadly coin
+        { x: 350, y: -50, w: 40, h: 40, color: "red", type: "ceiling_crusher", vy: 0, triggered: false }, // TRAP 3: Drops from sky
+        { x: 580, y: 230, w: 20, h: 20, color: "darkred", type: "hidden_spike", visible: false } // TRAP 4: Invisible spike
+    ];
+    
+    goal.x = 730;
+    goal.y = 280;
+    goal.triggered = false;
+}
+
+function trolled(reason) {
+    deaths++;
+    deathCountEl.innerText = deaths;
+    msgEl.innerText = reason;
+    initLevel();
+}
+
+function update() {
+    // Movement
+    if (keys["ArrowRight"] || keys["KeyD"]) player.vx = speed;
+    else if (keys["ArrowLeft"] || keys["KeyA"]) player.vx = -speed;
+    else player.vx = 0;
+
+    if ((keys["Space"] || keys["ArrowUp"] || keys["KeyW"]) && player.grounded) {
+        player.vy = jumpForce;
+        player.grounded = false;
+    }
+
+    // Apply Physics
+    player.vy += gravity;
+    player.x += player.vx;
+    player.y += player.vy;
+    player.grounded = false;
+
+    // Out of bounds death
+    if (player.y > canvas.height) {
+        trolled("Classic pitfall! Watch your step.");
+    }
+
+    // Platform Collisions
+    platforms.forEach(p => {
+        if (player.x < p.x + p.w && player.x + player.w > p.x &&
+            player.y < p.y + p.h && player.y + player.h > p.y) {
+            
+            // Resolve collision from top
+            if (player.vy > 0 && player.y + player.h - player.vy <= p.y + 2) {
+                player.y = p.y - player.h;
+                player.vy = 0;
+                player.grounded = true;
+
+                // Trigger Trap 1: Fake platform falls
+                if (p.type === "fake_fall") {
+                    p.broken = true;
+                }
+            }
+        }
+    });
+
+    // Handle falling platforms
+    platforms.forEach(p => {
+        if (p.type === "fake_fall" && p.broken) {
+            p.y += 8;
+        }
+    });
+
+    // Trap Logic & Collisions
+    traps.forEach(t => {
+        // Trigger ceiling crusher if player gets close horizontally
+        if (t.type === "ceiling_crusher" && Math.abs(player.x - t.x) < 80 && !t.triggered) {
+            t.triggered = true;
+        }
+        if (t.triggered && t.type === "ceiling_crusher") {
+            t.vy += 0.8;
+            t.y += t.vy;
+        }
+
+        // Make invisible spike appear when close
+        if (t.type === "hidden_spike" && Math.abs(player.x - t.x) < 40) {
+            t.visible = true;
+        }
+
+        // Collision with traps
+        if (player.x < t.x + t.w && player.x + player.w > t.x &&
+            player.y < t.y + t.h && player.y + player.h > t.y) {
+            
+            if (t.type === "bait_coin") trolled("Rule #1: Never trust shiny things.");
+            if (t.type === "ceiling_crusher") trolled("Look up next time!");
+            if (t.type === "hidden_spike") trolled("Surprise! Invisible spike.");
+        }
+    });
+
+    // Goal Logic (Troll Level Ending)
+    if (player.x < goal.x + goal.w && player.x + player.w > goal.x &&
+        player.y < goal.y + goal.h && player.y + player.h > goal.y) {
+        
+        // TRAP 5: The goal post moves away the first time you try to touch it!
+        if (!goal.triggered) {
+            goal.triggered = true;
+            msgEl.innerText = "SO CLOSE! Try again!";
+        } else {
+            msgEl.innerText = "YOU ACTUALLY WON?! Impossible.";
+            alert("Victory! You survived the devil's trial.");
+            deaths = 0;
+            deathCountEl.innerText = deaths;
+            initLevel();
+        }
+    }
+
+    if (goal.triggered && goal.x > 620) {
+        goal.x -= 8; // Run away to the left!
+        goal.y = 300;
+    }
+}
+
+function draw() {
+    ctx.clearRect(0, 0, canvas.width, canvas.height);
+
+    // Draw Player
+    ctx.fillStyle = "#00aaff";
+    ctx.fillRect(player.x, player.y, player.w, player.h);
+
+    // Draw Platforms
+    platforms.forEach(p => {
+        ctx.fillStyle = p.type === "fake_fall" ? "#e74c3c" : "#7f8c8d";
+        ctx.fillRect(p.x, p.y, p.w, p.h);
+    });
+
+    // Draw Traps
+    traps.forEach(t => {
+        if (t.type === "hidden_spike" && !t.visible) return; // Don't draw if hidden
+        ctx.fillStyle = t.color;
+        ctx.fillRect(t.x, t.y, t.w, t.h);
+    });
+
+    // Draw Goal Flag
+    ctx.fillStyle = goal.color;
+    ctx.fillRect(goal.x, goal.y, goal.w, goal.h);
+}
+
+function gameLoop() {
+    update();
+    draw();
+    requestAnimationFrame(gameLoop);
+}
+
+initLevel();
+gameLoop();
+</script>
+</body>
+</html>

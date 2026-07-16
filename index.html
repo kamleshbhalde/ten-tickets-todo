@@ -1,595 +1,223 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Ten Tickets — Todo Game</title>
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Archivo+Black&family=IBM+Plex+Mono:wght@500;600&family=Work+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
-<style>
-  :root{
-    --ink:#0F3D3E;
-    --ink-2:#0B2E2F;
-    --paper:#FBF7F0;
-    --gold:#F2C14E;
-    --coral:#EF6461;
-    --lavender:#8B7FFF;
-    --line:rgba(15,61,62,0.18);
-    --text-dim:rgba(15,61,62,0.6);
-  }
-  *{box-sizing:border-box;}
-  html,body{margin:0;padding:0;}
-  body{
-    min-height:100vh;
-    background:var(--ink);
-    background-image:
-      radial-gradient(circle at 15% 10%, rgba(242,193,78,0.08), transparent 40%),
-      radial-gradient(circle at 85% 90%, rgba(139,127,255,0.10), transparent 45%);
-    font-family:'Work Sans', sans-serif;
-    color:var(--paper);
-    display:flex;
-    justify-content:center;
-    padding:48px 16px 80px;
-  }
-  .wrap{width:100%; max-width:480px;}
-
-  /* ===== Header ticket ===== */
-  .ticket-head{
-    background:var(--paper);
-    color:var(--ink);
-    border-radius:18px 18px 0 0;
-    padding:28px 26px 22px;
-    position:relative;
-    box-shadow:0 20px 40px -20px rgba(0,0,0,0.5);
-  }
-  .eyebrow{
-    font-family:'IBM Plex Mono', monospace;
-    font-size:11px;
-    letter-spacing:0.18em;
-    text-transform:uppercase;
-    color:var(--text-dim);
-    margin:0 0 6px;
-  }
-  h1{
-    font-family:'Archivo Black', sans-serif;
-    font-size:30px;
-    line-height:1.05;
-    margin:0 0 20px;
-    letter-spacing:-0.01em;
-  }
-  .stat-row{
-    display:flex;
-    gap:14px;
-  }
-  .stat{
-    flex:1;
-    background:var(--ink);
-    color:var(--paper);
-    border-radius:12px;
-    padding:14px 12px;
-    text-align:center;
-  }
-  .stat .num{
-    font-family:'Archivo Black', sans-serif;
-    font-size:26px;
-    display:block;
-    color:var(--gold);
-    transition:transform 0.25s ease;
-  }
-  .stat .num.pop{ transform:scale(1.25); }
-  .stat .lbl{
-    font-family:'IBM Plex Mono', monospace;
-    font-size:10px;
-    letter-spacing:0.12em;
-    text-transform:uppercase;
-    color:rgba(251,247,240,0.65);
-    display:block;
-    margin-top:4px;
-  }
-  .progress-track{
-    margin-top:16px;
-    height:8px;
-    background:rgba(15,61,62,0.12);
-    border-radius:99px;
-    overflow:hidden;
-  }
-  .progress-fill{
-    height:100%;
-    width:0%;
-    background:linear-gradient(90deg, var(--lavender), var(--gold));
-    border-radius:99px;
-    transition:width 0.4s ease;
-  }
-
-  /* ===== Perforation ===== */
-  .perf{
-    height:0;
-    border-top:2px dashed rgba(251,247,240,0.35);
-    position:relative;
-    margin:0 8px;
-  }
-  .perf::before, .perf::after{
-    content:"";
-    position:absolute;
-    top:-11px;
-    width:22px; height:22px;
-    background:var(--ink);
-    border-radius:50%;
-  }
-  .perf::before{ left:-19px; }
-  .perf::after{ right:-19px; }
-
-  /* ===== Add row ===== */
-  .add-row{
-    background:var(--paper);
-    padding:16px 18px;
-    display:flex;
-    gap:10px;
-  }
-  .add-row input[type=text]{
-    flex:1;
-    border:2px solid var(--line);
-    border-radius:10px;
-    padding:11px 12px;
-    font-family:'Work Sans', sans-serif;
-    font-size:14px;
-    color:var(--ink);
-    background:#fff;
-  }
-  .add-row input[type=text]:focus{
-    outline:none;
-    border-color:var(--lavender);
-  }
-  .add-row button{
-    font-family:'IBM Plex Mono', monospace;
-    font-weight:600;
-    font-size:12px;
-    letter-spacing:0.06em;
-    text-transform:uppercase;
-    border:none;
-    border-radius:10px;
-    padding:0 18px;
-    background:var(--ink);
-    color:var(--gold);
-    cursor:pointer;
-    transition:transform 0.12s ease, background 0.15s ease;
-  }
-  .add-row button:hover{ background:var(--ink-2); }
-  .add-row button:active{ transform:scale(0.95); }
-  .add-row button:disabled{ opacity:0.4; cursor:not-allowed; }
-
-  .cap-note{
-    font-family:'IBM Plex Mono', monospace;
-    font-size:11px;
-    text-align:center;
-    color:rgba(251,247,240,0.55);
-    padding:2px 18px 14px;
-    background:var(--paper);
-    margin:0;
-  }
-  .cap-note strong{ color:var(--coral); }
-
-  /* ===== List ===== */
-  .list{
-    background:var(--paper);
-    border-radius:0 0 18px 18px;
-    padding:6px 14px 20px;
-    box-shadow:0 20px 40px -20px rgba(0,0,0,0.5);
-  }
-  .empty{
-    text-align:center;
-    padding:38px 10px 30px;
-    color:var(--text-dim);
-  }
-  .empty .big{ font-size:34px; display:block; margin-bottom:8px; }
-  .empty p{ margin:0; font-size:13px; }
-
-  .task{
-    display:flex;
-    align-items:center;
-    gap:12px;
-    background:#fff;
-    border:1px solid var(--line);
-    border-radius:12px;
-    padding:12px 12px;
-    margin:8px 0;
-    position:relative;
-    overflow:hidden;
-    animation:slideIn 0.25s ease;
-  }
-  @keyframes slideIn{
-    from{ opacity:0; transform:translateY(-6px); }
-    to{ opacity:1; transform:translateY(0); }
-  }
-  .task.done{
-    background:rgba(139,127,255,0.06);
-    border-color:rgba(139,127,255,0.3);
-  }
-  .check{
-    flex:0 0 auto;
-    width:30px; height:30px;
-    border-radius:50%;
-    border:2px solid var(--ink);
-    background:#fff;
-    cursor:pointer;
-    display:flex; align-items:center; justify-content:center;
-    font-size:15px;
-    color:transparent;
-    transition:all 0.2s ease;
-  }
-  .check:hover{ border-color:var(--lavender); }
-  .task.done .check{
-    background:var(--lavender);
-    border-color:var(--lavender);
-    color:#fff;
-  }
-  .task-text{
-    flex:1;
-    font-size:14.5px;
-    font-weight:500;
-    color:var(--ink);
-    word-break:break-word;
-  }
-  .task.done .task-text{
-    text-decoration:line-through;
-    color:var(--text-dim);
-  }
-  .task-text input{
-    width:100%;
-    font:inherit;
-    color:inherit;
-    border:none;
-    border-bottom:2px solid var(--lavender);
-    background:transparent;
-    padding:2px 0;
-  }
-  .task-text input:focus{ outline:none; }
-  .actions{
-    flex:0 0 auto;
-    display:flex;
-    gap:6px;
-  }
-  .icon-btn{
-    width:28px; height:28px;
-    border:none;
-    border-radius:8px;
-    background:transparent;
-    color:var(--text-dim);
-    cursor:pointer;
-    display:flex; align-items:center; justify-content:center;
-    font-size:14px;
-    transition:background 0.15s ease, color 0.15s ease;
-  }
-  .icon-btn:hover{ background:rgba(15,61,62,0.08); color:var(--ink); }
-  .icon-btn.del:hover{ background:rgba(239,100,97,0.12); color:var(--coral); }
-
-  .stamp{
-    position:absolute;
-    right:44px; top:50%;
-    transform:translateY(-50%) rotate(-14deg) scale(0);
-    font-family:'Archivo Black', sans-serif;
-    font-size:11px;
-    letter-spacing:0.05em;
-    color:var(--gold);
-    background:var(--ink);
-    padding:3px 8px;
-    border-radius:4px;
-    pointer-events:none;
-  }
-  .stamp.show{
-    animation:stampIn 0.5s cubic-bezier(.34,1.56,.64,1) forwards;
-  }
-  @keyframes stampIn{
-    0%{ transform:translateY(-50%) rotate(-14deg) scale(0); opacity:0; }
-    60%{ transform:translateY(-50%) rotate(-14deg) scale(1.15); opacity:1; }
-    100%{ transform:translateY(-50%) rotate(-14deg) scale(1); opacity:1; }
-  }
-
-  footer{
-    text-align:center;
-    font-family:'IBM Plex Mono', monospace;
-    font-size:11px;
-    color:rgba(251,247,240,0.45);
-    margin-top:18px;
-  }
-
-  /* Confetti burst */
-  .confetti-piece{
-    position:fixed;
-    top:0; left:0;
-    width:8px; height:8px;
-    border-radius:2px;
-    pointer-events:none;
-    z-index:999;
-  }
-
-  @media (prefers-reduced-motion: reduce){
-    .task, .stamp, .num{ animation:none !important; transition:none !important; }
-  }
-
-  @media (max-width: 420px){
-    body{ padding:24px 10px 60px; }
-    .ticket-head{ padding:22px 18px 18px; border-radius:14px 14px 0 0; }
-    h1{ font-size:24px; margin-bottom:16px; }
-    .stat-row{ gap:8px; }
-    .stat{ padding:10px 6px; }
-    .stat .num{ font-size:21px; }
-    .stat .lbl{ font-size:9px; }
-    .add-row{ padding:14px; flex-direction:column; }
-    .add-row button{ padding:11px; }
-    .list{ padding:6px 10px 16px; }
-    .task{ padding:10px; gap:9px; }
-    .task-text{ font-size:14px; }
-    .stamp{ right:8px; top:-6px; transform:none; }
-    .actions{ gap:2px; }
-  }
-
-  @media (max-width: 340px){
-    .stat-row{ flex-wrap:wrap; }
-    .stat{ flex:1 1 40%; }
-  }
-</style>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Devil's Troll Level</title>
+    <style>
+        body {
+            margin: 0;
+            background: #111;
+            color: white;
+            font-family: sans-serif;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            height: 100vh;
+            overflow: hidden;
+        }
+        canvas {
+            border: 4px solid #fff;
+            background: #222;
+        }
+        #ui {
+            margin-bottom: 10px;
+            font-size: 20px;
+        }
+    </style>
 </head>
 <body>
-<div class="wrap">
 
-  <div class="ticket-head">
-    <p class="eyebrow">Ten Tickets · Daily Board</p>
-    <h1>Clear the board,<br>collect the points.</h1>
-    <div class="stat-row">
-      <div class="stat">
-        <span class="num" id="scoreNum">0</span>
-        <span class="lbl">Score</span>
-      </div>
-      <div class="stat">
-        <span class="num" id="doneNum">0</span>
-        <span class="lbl">Completed</span>
-      </div>
-      <div class="stat">
-        <span class="num" id="leftNum">10</span>
-        <span class="lbl">Slots Left</span>
-      </div>
-    </div>
-    <div class="progress-track"><div class="progress-fill" id="progressFill"></div></div>
-  </div>
-
-  <div class="perf"></div>
-
-  <div class="add-row">
-    <input type="text" id="taskInput" placeholder="Add a task…" maxlength="80">
-    <button id="addBtn">Add</button>
-  </div>
-  <p class="cap-note">Board holds <strong>10 tasks</strong> max · <span id="capStatus">10 open</span></p>
-
-  <div class="list" id="list">
-    <div class="empty" id="emptyState">
-      <span class="big">🎫</span>
-      <p>No tasks yet — add your first one above.</p>
-    </div>
-  </div>
-
-  <footer>Score +1 per completion · unchecking gives it back</footer>
-</div>
+    <div id="ui">Deaths: <span id="deathCount">0</span> | <span id="msg">Reach the Green Flag!</span></div>
+    <canvas id="gameCanvas" width="800" height="400"></canvas>
 
 <script>
-(function(){
-  const MAX_TASKS = 10;
-  const STORAGE_KEY = 'ten-tickets-todo-state';
-  let tasks = []; // {id, text, done}
-  let score = 0;
-  let idCounter = 1;
+const canvas = document.getElementById("gameCanvas");
+const ctx = canvas.getContext("2d");
+const deathCountEl = document.getElementById("deathCount");
+const msgEl = document.getElementById("msg");
 
-  function loadState(){
-    try{
-      const raw = localStorage.getItem(STORAGE_KEY);
-      if(!raw) return;
-      const saved = JSON.parse(raw);
-      if(Array.isArray(saved.tasks)) tasks = saved.tasks;
-      if(typeof saved.score === 'number') score = saved.score;
-      if(typeof saved.idCounter === 'number') idCounter = saved.idCounter;
-    }catch(e){
-      console.warn('Could not load saved tasks:', e);
+let deaths = 0;
+
+// Game State
+let player = { x: 50, y: 300, w: 30, h: 30, vx: 0, vy: 0, grounded: false };
+const gravity = 0.6;
+const speed = 4;
+const jumpForce = -12;
+
+// Controls
+let keys = {};
+window.addEventListener("keydown", e => keys[e.code] = true);
+window.addEventListener("keyup", e => keys[e.code] = false);
+
+// Level Objects
+let platforms = [];
+let traps = [];
+let goal = { x: 730, y: 280, w: 20, h: 50, color: "lime", triggered: false };
+
+function initLevel() {
+    player.x = 50;
+    player.y = 300;
+    player.vx = 0;
+    player.vy = 0;
+    
+    // Standard safe platforms
+    platforms = [
+        { x: 0, y: 350, w: 200, h: 50, type: "normal" },
+        { x: 300, y: 300, w: 150, h: 20, type: "fake_fall", broken: false }, // TRAP 1: Falls when stepped on
+        { x: 550, y: 250, w: 100, h: 20, type: "normal" },
+        { x: 700, y: 350, w: 100, h: 50, type: "normal" }
+    ];
+
+    traps = [
+        { x: 120, y: 300, w: 30, h: 30, color: "gold", type: "bait_coin", triggered: false }, // TRAP 2: Deadly coin
+        { x: 350, y: -50, w: 40, h: 40, color: "red", type: "ceiling_crusher", vy: 0, triggered: false }, // TRAP 3: Drops from sky
+        { x: 580, y: 230, w: 20, h: 20, color: "darkred", type: "hidden_spike", visible: false } // TRAP 4: Invisible spike
+    ];
+    
+    goal.x = 730;
+    goal.y = 280;
+    goal.triggered = false;
+}
+
+function trolled(reason) {
+    deaths++;
+    deathCountEl.innerText = deaths;
+    msgEl.innerText = reason;
+    initLevel();
+}
+
+function update() {
+    // Movement
+    if (keys["ArrowRight"] || keys["KeyD"]) player.vx = speed;
+    else if (keys["ArrowLeft"] || keys["KeyA"]) player.vx = -speed;
+    else player.vx = 0;
+
+    if ((keys["Space"] || keys["ArrowUp"] || keys["KeyW"]) && player.grounded) {
+        player.vy = jumpForce;
+        player.grounded = false;
     }
-  }
 
-  function saveState(){
-    try{
-      localStorage.setItem(STORAGE_KEY, JSON.stringify({ tasks, score, idCounter }));
-    }catch(e){
-      console.warn('Could not save tasks:', e);
-    }
-  }
+    // Apply Physics
+    player.vy += gravity;
+    player.x += player.vx;
+    player.y += player.vy;
+    player.grounded = false;
 
-  const listEl = document.getElementById('list');
-  const emptyState = document.getElementById('emptyState');
-  const taskInput = document.getElementById('taskInput');
-  const addBtn = document.getElementById('addBtn');
-  const scoreNum = document.getElementById('scoreNum');
-  const doneNum = document.getElementById('doneNum');
-  const leftNum = document.getElementById('leftNum');
-  const progressFill = document.getElementById('progressFill');
-  const capStatus = document.getElementById('capStatus');
-
-  const CELEBRATIONS = ['🎉','✨','🥳','🔥','⭐','🙌','💥','🎊'];
-  const COLORS = ['#F2C14E','#8B7FFF','#EF6461','#0F3D3E','#FBF7F0'];
-
-  function bump(el){
-    el.classList.remove('pop');
-    void el.offsetWidth;
-    el.classList.add('pop');
-  }
-
-  function render(){
-    listEl.querySelectorAll('.task').forEach(n=>n.remove());
-    if(tasks.length === 0){
-      emptyState.style.display = 'block';
-    } else {
-      emptyState.style.display = 'none';
-      tasks.forEach(t => listEl.appendChild(buildTaskEl(t)));
+    // Out of bounds death
+    if (player.y > canvas.height) {
+        trolled("Classic pitfall! Watch your step.");
     }
 
-    const doneCount = tasks.filter(t=>t.done).length;
-    scoreNum.textContent = score;
-    doneNum.textContent = doneCount;
-    leftNum.textContent = MAX_TASKS - tasks.length;
-    capStatus.textContent = (MAX_TASKS - tasks.length) + ' open';
-    progressFill.style.width = (tasks.length ? (doneCount / tasks.length) * 100 : 0) + '%';
+    // Platform Collisions
+    platforms.forEach(p => {
+        if (player.x < p.x + p.w && player.x + player.w > p.x &&
+            player.y < p.y + p.h && player.y + player.h > p.y) {
+            
+            // Resolve collision from top
+            if (player.vy > 0 && player.y + player.h - player.vy <= p.y + 2) {
+                player.y = p.y - player.h;
+                player.vy = 0;
+                player.grounded = true;
 
-    addBtn.disabled = tasks.length >= MAX_TASKS;
-    taskInput.disabled = tasks.length >= MAX_TASKS;
-    taskInput.placeholder = tasks.length >= MAX_TASKS ? 'Board is full — clear a task first' : 'Add a task…';
-
-    saveState();
-  }
-
-  function buildTaskEl(t){
-    const row = document.createElement('div');
-    row.className = 'task' + (t.done ? ' done' : '');
-    row.dataset.id = t.id;
-
-    const check = document.createElement('button');
-    check.className = 'check';
-    check.setAttribute('aria-label', t.done ? 'Mark incomplete' : 'Mark complete');
-    check.textContent = '✓';
-    check.addEventListener('click', (e) => toggleDone(t.id, e));
-
-    const textWrap = document.createElement('div');
-    textWrap.className = 'task-text';
-    textWrap.textContent = t.text;
-    textWrap.title = 'Click to edit';
-    textWrap.addEventListener('click', () => startEdit(t.id));
-
-    const stamp = document.createElement('div');
-    stamp.className = 'stamp';
-    stamp.textContent = 'DONE!';
-
-    const actions = document.createElement('div');
-    actions.className = 'actions';
-
-    const editBtn = document.createElement('button');
-    editBtn.className = 'icon-btn';
-    editBtn.title = 'Edit';
-    editBtn.textContent = '✏️';
-    editBtn.addEventListener('click', () => startEdit(t.id));
-
-    const delBtn = document.createElement('button');
-    delBtn.className = 'icon-btn del';
-    delBtn.title = 'Delete';
-    delBtn.textContent = '🗑️';
-    delBtn.addEventListener('click', () => deleteTask(t.id));
-
-    actions.appendChild(editBtn);
-    actions.appendChild(delBtn);
-
-    row.appendChild(check);
-    row.appendChild(textWrap);
-    row.appendChild(stamp);
-    row.appendChild(actions);
-    return row;
-  }
-
-  function addTask(){
-    const val = taskInput.value.trim();
-    if(!val || tasks.length >= MAX_TASKS) return;
-    tasks.push({ id: idCounter++, text: val, done: false });
-    taskInput.value = '';
-    render();
-  }
-
-  function deleteTask(id){
-    tasks = tasks.filter(t => t.id !== id);
-    render();
-  }
-
-  function startEdit(id){
-    const t = tasks.find(t => t.id === id);
-    if(!t || t.done) return;
-    const row = listEl.querySelector('.task[data-id="'+id+'"]');
-    if(!row) return;
-    const textWrap = row.querySelector('.task-text');
-    textWrap.innerHTML = '';
-    const input = document.createElement('input');
-    input.type = 'text';
-    input.value = t.text;
-    input.maxLength = 80;
-    textWrap.appendChild(input);
-    input.focus();
-    input.select();
-
-    function commit(){
-      const newVal = input.value.trim();
-      t.text = newVal || t.text;
-      render();
-    }
-    input.addEventListener('blur', commit);
-    input.addEventListener('keydown', (e) => {
-      if(e.key === 'Enter') input.blur();
-      if(e.key === 'Escape'){ render(); }
+                // Trigger Trap 1: Fake platform falls
+                if (p.type === "fake_fall") {
+                    p.broken = true;
+                }
+            }
+        }
     });
-  }
 
-  function toggleDone(id, evt){
-    const t = tasks.find(t => t.id === id);
-    if(!t) return;
-    t.done = !t.done;
-    if(t.done){
-      score += 1;
-      celebrate(evt.currentTarget);
-    } else {
-      score -= 1;
+    // Handle falling platforms
+    platforms.forEach(p => {
+        if (p.type === "fake_fall" && p.broken) {
+            p.y += 8;
+        }
+    });
+
+    // Trap Logic & Collisions
+    traps.forEach(t => {
+        // Trigger ceiling crusher if player gets close horizontally
+        if (t.type === "ceiling_crusher" && Math.abs(player.x - t.x) < 80 && !t.triggered) {
+            t.triggered = true;
+        }
+        if (t.triggered && t.type === "ceiling_crusher") {
+            t.vy += 0.8;
+            t.y += t.vy;
+        }
+
+        // Make invisible spike appear when close
+        if (t.type === "hidden_spike" && Math.abs(player.x - t.x) < 40) {
+            t.visible = true;
+        }
+
+        // Collision with traps
+        if (player.x < t.x + t.w && player.x + player.w > t.x &&
+            player.y < t.y + t.h && player.y + player.h > t.y) {
+            
+            if (t.type === "bait_coin") trolled("Rule #1: Never trust shiny things.");
+            if (t.type === "ceiling_crusher") trolled("Look up next time!");
+            if (t.type === "hidden_spike") trolled("Surprise! Invisible spike.");
+        }
+    });
+
+    // Goal Logic (Troll Level Ending)
+    if (player.x < goal.x + goal.w && player.x + player.w > goal.x &&
+        player.y < goal.y + goal.h && player.y + player.h > goal.y) {
+        
+        // TRAP 5: The goal post moves away the first time you try to touch it!
+        if (!goal.triggered) {
+            goal.triggered = true;
+            msgEl.innerText = "SO CLOSE! Try again!";
+        } else {
+            msgEl.innerText = "YOU ACTUALLY WON?! Impossible.";
+            alert("Victory! You survived the devil's trial.");
+            deaths = 0;
+            deathCountEl.innerText = deaths;
+            initLevel();
+        }
     }
-    render();
-    bump(scoreNum);
-    bump(doneNum);
-  }
 
-  function celebrate(checkEl){
-    const rect = checkEl.getBoundingClientRect();
-    const originX = rect.left + rect.width/2;
-    const originY = rect.top + rect.height/2;
-    const count = 18;
-    for(let i=0;i<count;i++){
-      const piece = document.createElement('div');
-      const isEmoji = Math.random() < 0.4;
-      piece.className = 'confetti-piece';
-      piece.style.left = originX + 'px';
-      piece.style.top = originY + 'px';
-      if(isEmoji){
-        piece.textContent = CELEBRATIONS[Math.floor(Math.random()*CELEBRATIONS.length)];
-        piece.style.fontSize = (14 + Math.random()*10) + 'px';
-        piece.style.background = 'transparent';
-      } else {
-        piece.style.background = COLORS[Math.floor(Math.random()*COLORS.length)];
-      }
-      document.body.appendChild(piece);
-
-      const angle = Math.random() * Math.PI * 2;
-      const dist = 60 + Math.random()*90;
-      const dx = Math.cos(angle)*dist;
-      const dy = Math.sin(angle)*dist - 40;
-      const rot = (Math.random()*720 - 360);
-
-      piece.animate([
-        { transform: 'translate(0,0) rotate(0deg)', opacity: 1 },
-        { transform: `translate(${dx}px, ${dy + 140}px) rotate(${rot}deg)`, opacity: 0 }
-      ], { duration: 700 + Math.random()*400, easing: 'cubic-bezier(.25,.7,.4,1)' })
-      .onfinish = () => piece.remove();
+    if (goal.triggered && goal.x > 620) {
+        goal.x -= 8; // Run away to the left!
+        goal.y = 300;
     }
+}
 
-    const row = checkEl.closest('.task');
-    const stamp = row.querySelector('.stamp');
-    stamp.classList.remove('show');
-    void stamp.offsetWidth;
-    stamp.classList.add('show');
-    setTimeout(() => stamp.classList.remove('show'), 900);
-  }
+function draw() {
+    ctx.clearRect(0, 0, canvas.width, canvas.height);
 
-  addBtn.addEventListener('click', addTask);
-  taskInput.addEventListener('keydown', (e) => { if(e.key === 'Enter') addTask(); });
+    // Draw Player
+    ctx.fillStyle = "#00aaff";
+    ctx.fillRect(player.x, player.y, player.w, player.h);
 
-  loadState();
-  render();
-})();
+    // Draw Platforms
+    platforms.forEach(p => {
+        ctx.fillStyle = p.type === "fake_fall" ? "#e74c3c" : "#7f8c8d";
+        ctx.fillRect(p.x, p.y, p.w, p.h);
+    });
+
+    // Draw Traps
+    traps.forEach(t => {
+        if (t.type === "hidden_spike" && !t.visible) return; // Don't draw if hidden
+        ctx.fillStyle = t.color;
+        ctx.fillRect(t.x, t.y, t.w, t.h);
+    });
+
+    // Draw Goal Flag
+    ctx.fillStyle = goal.color;
+    ctx.fillRect(goal.x, goal.y, goal.w, goal.h);
+}
+
+function gameLoop() {
+    update();
+    draw();
+    requestAnimationFrame(gameLoop);
+}
+
+initLevel();
+gameLoop();
 </script>
 </body>
 </html>
