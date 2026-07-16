@@ -1,0 +1,60 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Ten Tickets — Todo Game</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Archivo+Black&family=IBM+Plex+Mono:wght@500;600&family=Work+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<div class="wrap">
+
+  <div class="ticket-head">
+    <p class="eyebrow">Ten Tickets · Daily Board</p>
+    <h1>Clear the board,<br>collect the points.</h1>
+
+    <div class="quote-banner" id="quoteBanner">
+      <span class="mark">💬</span>
+      <span id="quoteText"></span>
+    </div>
+
+    <div class="stat-row">
+      <div class="stat">
+        <span class="num" id="scoreNum">0</span>
+        <span class="lbl">Score</span>
+      </div>
+      <div class="stat">
+        <span class="num" id="doneNum">0</span>
+        <span class="lbl">Completed</span>
+      </div>
+      <div class="stat">
+        <span class="num" id="leftNum">10</span>
+        <span class="lbl">Slots Left</span>
+      </div>
+    </div>
+    <div class="progress-track"><div class="progress-fill" id="progressFill"></div></div>
+  </div>
+
+  <div class="perf"></div>
+
+  <div class="add-row">
+    <input type="text" id="taskInput" placeholder="Add a task…" maxlength="80">
+    <button id="addBtn">Add</button>
+  </div>
+  <p class="cap-note">Board holds <strong>10 tasks</strong> max · <span id="capStatus">10 open</span></p>
+
+  <div class="list" id="list">
+    <div class="empty" id="emptyState">
+      <span class="big">🎫</span>
+      <p>No tasks yet — add your first one above.</p>
+    </div>
+  </div>
+
+  <footer>Score +1 per completion · resets daily</footer>
+</div>
+
+<script src="script.js"></script>
+</body>
+</html>
